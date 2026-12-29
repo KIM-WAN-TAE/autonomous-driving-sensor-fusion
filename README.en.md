@@ -2,11 +2,15 @@
 
 # Camera and LiDAR fusion | MACARON
 
+## Code overview
+
 An obstacle can appear to move simply because the vehicle moved. This project associates camera detections with LiDAR clusters, then uses GPS and IMU measurements to compare object positions in a common frame.
 
-<img src="docs/portfolio/simulation.png" alt="LiDAR rings beside the driving simulator" width="800">
+**Contribution** · Both detection nodes now use the same buffer implementation. A regression test delivers an older sample last and checks that the newer observation wins.
 
-The left view shows the sensor returns and the right view shows the simulated road. Use a stationary roadside object to check ego-motion compensation before judging a moving target.
+[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
+
+[Architecture](#system-architecture) · [Quick start](#quick-start)
 
 ## System architecture
 
@@ -97,6 +101,36 @@ flowchart TB
 
 </details>
 
+## Quick start
+
+<details>
+<summary>Get this branch</summary>
+
+```bash
+git clone --branch main --single-branch https://github.com/KIM-WAN-TAE/autonomous-driving-sensor-fusion.git
+cd autonomous-driving-sensor-fusion
+```
+
+</details>
+
+**Python 3.12** · From the repository root
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Expect `OK` after 4 tests. A missing channel leaves the other samples available for the next call.
+
+### Run the full workflow
+
+Source a ROS 1 workspace with MORAI messages, `macaron_6_svac` and the camera–LiDAR calibration modules. Run `python3 fusion_node.py` and check that a stationary object stays fixed in map coordinates while the vehicle moves.
+
+## Reference image
+
+<img src="docs/portfolio/simulation.png" alt="LiDAR rings beside the driving simulator" width="800">
+
+The left view shows the sensor returns and the right view shows the simulated road. Use a stationary roadside object to check ego-motion compensation before judging a moving target.
+
 ## Check a late frame
 
 This two-stream example waits for LiDAR and then selects the image at time 12 despite the later arrival of the image at time 10.
@@ -132,9 +166,3 @@ The earlier queue loops could return the first worse match after finding a close
 ## Integration limits
 
 Full integration requires ROS 1, MORAI, VLP-16 point clouds, external calibration modules and `macaron_6_svac` messages. Latest-per-stream selection does not bound inter-sensor skew. High-latency deployments need a skew threshold and recorded sensor validation.
-
-## Local checks
-
-```bash
-python3 -m unittest discover -s tests -v
-```

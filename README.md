@@ -2,11 +2,15 @@
 
 # 자율주행 센서 융합 | MACARON
 
+## 코드 개요
+
 카메라가 검출한 사람과 차량을 LiDAR 군집에 연결하고, GPS·IMU로 자차 움직임을 보정해 이전 프레임과 비교합니다. 고정 물체가 차량의 움직임 때문에 이동한 것처럼 보이는 문제를 다룹니다.
 
-<img src="docs/portfolio/simulation.png" alt="LiDAR rings beside the driving simulator" width="800">
+**주요 기여** · 센서별 버퍼를 두 검출 노드가 공유하도록 정리했습니다. 늦게 도착한 과거 프레임이 최신 관측을 덮는 경우를 회귀 테스트로 고정했습니다.
 
-왼쪽은 LiDAR 관측, 오른쪽은 같은 실험의 도로 시뮬레이터입니다. 먼저 도로 옆 고정 물체를 기준으로 자차 움직임을 보정한 뒤, 프레임 사이에 남는 위치 변화를 봅니다.
+[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
+
+[아키텍처](#system-architecture) · [빠른 실행](#빠른-실행)
 
 ## System architecture
 
@@ -97,6 +101,36 @@ flowchart TB
 
 </details>
 
+## 빠른 실행
+
+<details>
+<summary>이 브랜치 내려받기</summary>
+
+```bash
+git clone --branch main --single-branch https://github.com/KIM-WAN-TAE/autonomous-driving-sensor-fusion.git
+cd autonomous-driving-sensor-fusion
+```
+
+</details>
+
+**Python 3.12** · 저장소 루트에서 실행합니다.
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+4개 테스트가 통과하면 `OK`가 표시됩니다. 입력 하나가 비어 있으면 나머지 관측을 다음 호출까지 보존합니다.
+
+### 실제 구동 조건과 순서
+
+ROS 1 작업 공간에 MORAI 메시지, `macaron_6_svac`, 카메라·LiDAR 보정 모듈을 올린 뒤 `python3 fusion_node.py`를 실행합니다. 정지 물체가 자차 이동 중에도 같은 지도 좌표에 남는지 먼저 확인하세요.
+
+## 실험 화면
+
+<img src="docs/portfolio/simulation.png" alt="LiDAR rings beside the driving simulator" width="800">
+
+왼쪽은 LiDAR 관측, 오른쪽은 같은 실험의 도로 시뮬레이터입니다. 먼저 도로 옆 고정 물체를 기준으로 자차 움직임을 보정한 뒤, 프레임 사이에 남는 위치 변화를 봅니다.
+
 ## 늦게 도착한 과거 프레임 검사
 
 설명용으로 센서를 두 개만 등록했습니다. LiDAR가 들어오기 전에는 대기하고, 이후에는 늦게 도착한 시각 10 대신 시각 12의 영상을 선택합니다.
@@ -132,9 +166,3 @@ None
 ## 통합 조건
 
 ROS 1, MORAI, VLP-16 계열 점군, `macaron_6_svac` 메시지와 별도 투영·보정 모듈이 필요합니다. 최신 샘플 선택은 네 센서 사이의 최대 시차를 보장하지 않습니다. 센서 지연이 큰 환경에서는 시간 차 제한과 실제 로그 검증이 필요합니다.
-
-## 로컬 검증
-
-```bash
-python3 -m unittest discover -s tests -v
-```
