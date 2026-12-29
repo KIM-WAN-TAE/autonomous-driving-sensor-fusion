@@ -1,14 +1,22 @@
-[한국어](README.md) · **English**　 /　[All projects](https://github.com/KIM-WAN-TAE/KIM-WAN-TAE/blob/main/README.en.md)　 /　[CI](https://github.com/KIM-WAN-TAE/autonomous-driving-sensor-fusion/actions/workflows/checks.yml)
+[한국어](README.md) · **English**　 /　[All projects](https://github.com/KIM-WAN-TAE?tab=repositories)　 /　[CI](https://github.com/KIM-WAN-TAE/autonomous-driving-sensor-fusion/actions/workflows/checks.yml)
 
 # Camera and LiDAR fusion | MACARON
 
-## Code overview
+## When to use it
 
-An obstacle can appear to move simply because the vehicle moved. This project associates camera detections with LiDAR clusters, then uses GPS and IMU measurements to compare object positions in a common frame.
+A stationary pedestrian moves across the image as the vehicle drives past. This pipeline pairs camera detections with LiDAR positions and compensates for the vehicle’s own motion before classifying movement.
 
-**Contribution** · Both detection nodes now use the same buffer implementation. A regression test delivers an older sample last and checks that the newer observation wins.
+> **Example** · If an image stamped 10 arrives after one stamped 12, the buffer keeps 12. A LiDAR sample stamped 11 still leaves a time offset.
 
-[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
+## How it works
+
+| Source by feature | What the code does |
+| --- | --- |
+| [Select samples](sensor_sync.py#L21-L36) | Wait for every sensor, then take the greatest timestamp in each channel. |
+| [Associate](fusion_node.py#L193-L266) | Project LiDAR clusters into the image and associate them with detected people or vehicles. |
+| [Track](fusion_node.py#L268-L366) | Transform positions into map coordinates using GPS and IMU heading, then compare displacement against nearby prior observations. |
+
+**My contribution** · I shared the buffer implementation across two fusion nodes and tested late, tied and missing observations. A maximum time-skew check remains a separate requirement.
 
 [Architecture](#system-architecture) · [Quick start](#quick-start)
 
@@ -56,13 +64,18 @@ flowchart TB
 
 </details>
 
-### Component interfaces
+<details>
+<summary>Component interfaces and source files</summary>
 
 | Component | Input | Output and design decision |
 | --- | --- | --- |
 | [Buffer](sensor_sync.py) | Timestamp and message per sensor | Keep up to 50 samples per channel. Equal timestamps favor the last arrival. |
 | [Fusion node](fusion_node.py) | Image boxes, points and ego pose | Transform cluster centers before comparing positions across frames. Check calibration before tuning association radii. |
 | [Regression tests](tests/test_sensor_sync.py) | Reordered, tied or missing messages | Verify selection and clearing. An explicit maximum inter-sensor skew would require another gate. |
+
+[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
+
+</details>
 
 ### Batch lifecycle
 

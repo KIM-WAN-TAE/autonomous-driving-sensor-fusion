@@ -1,14 +1,22 @@
-**한국어** · [English](README.en.md)　 /　[전체 프로젝트](https://github.com/KIM-WAN-TAE)　 /　[CI](https://github.com/KIM-WAN-TAE/autonomous-driving-sensor-fusion/actions/workflows/checks.yml)
+**한국어** · [English](README.en.md)　 /　[전체 프로젝트](https://github.com/KIM-WAN-TAE?tab=repositories)　 /　[CI](https://github.com/KIM-WAN-TAE/autonomous-driving-sensor-fusion/actions/workflows/checks.yml)
 
 # 자율주행 센서 융합 | MACARON
 
-## 코드 개요
+## 언제 사용하나요?
 
-카메라가 검출한 사람과 차량을 LiDAR 군집에 연결하고, GPS·IMU로 자차 움직임을 보정해 이전 프레임과 비교합니다. 고정 물체가 차량의 움직임 때문에 이동한 것처럼 보이는 문제를 다룹니다.
+달리는 차량에서 정지한 보행자를 보면 화면 속 위치가 계속 바뀝니다. 카메라가 찾은 대상에 LiDAR 거리를 붙이고 차량의 이동을 보정해, 실제로 움직인 대상을 구분합니다.
 
-**주요 기여** · 센서별 버퍼를 두 검출 노드가 공유하도록 정리했습니다. 늦게 도착한 과거 프레임이 최신 관측을 덮는 경우를 회귀 테스트로 고정했습니다.
+> **예시** · 시각 12의 영상 뒤에 시각 10의 영상이 늦게 도착해도 시각 12를 선택합니다. 단, LiDAR 시각이 11이면 두 관측의 시간 차이는 여전히 남습니다.
 
-[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
+## 핵심 기능과 동작 원리
+
+| 기능별 코드 | 처리 방식과 결과 |
+| --- | --- |
+| [시점 선택](sensor_sync.py#L21-L36) | 모든 센서에 관측이 쌓일 때까지 기다린 뒤 각 센서에서 타임스탬프가 가장 큰 값을 꺼냅니다. |
+| [대상 연결](fusion_node.py#L193-L266) | LiDAR 군집을 영상에 투영하고 카메라가 검출한 사람·차량과 연결합니다. |
+| [이동 판단](fusion_node.py#L268-L366) | GPS 위치와 IMU 방향으로 지도 좌표를 계산한 뒤 이전 프레임의 가까운 대상과 변위를 비교합니다. |
+
+**주요 기여** · 두 융합 노드에 같은 버퍼 구현을 적용하고 늦은 도착, 같은 시각, 누락 입력을 테스트했습니다. 센서 간 최대 시간 차이 제한은 별도 설정이 필요합니다.
 
 [아키텍처](#system-architecture) · [빠른 실행](#빠른-실행)
 
@@ -56,13 +64,18 @@ flowchart TB
 
 </details>
 
-### Component interfaces
+<details>
+<summary>Component interfaces and source files</summary>
 
 | Component | Input | Output and design decision |
 | --- | --- | --- |
 | [Buffer](sensor_sync.py) | Timestamp and message per sensor | Keep up to 50 samples per channel. Equal timestamps favor the last arrival. |
 | [Fusion node](fusion_node.py) | Image boxes, points and ego pose | Transform cluster centers before comparing positions across frames. Check calibration before tuning association radii. |
 | [Regression tests](tests/test_sensor_sync.py) | Reordered, tied or missing messages | Verify selection and clearing. An explicit maximum inter-sensor skew would require another gate. |
+
+[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
+
+</details>
 
 ### Batch lifecycle
 
