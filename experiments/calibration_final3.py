@@ -268,9 +268,7 @@ class Calibrater:
                 
                 # 중복된 항목이 아니라면 present 리스트에 추가
                 if not is_duplicate:
-                    if label == 'Person':
-                        i += 1
-                        num = i
+                    num = len(present) + 1
                     
                     gx, gy = self.tf2tm(x, y, self.current_x, self.current_y, self.heading)
                     item = [gx, gy, self.name[label], num, radius, x, y, 0]
