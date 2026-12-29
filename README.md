@@ -10,7 +10,7 @@
 
 ## System architecture
 
-Each channel contributes the message with its newest timestamp. The buffer imposes no maximum time difference between channels. Camera boxes and LiDAR clusters meet in image space, then GPS and yaw place the centers in world coordinates.
+**How does a box in an image become a tracked object?** The camera identifies the object and LiDAR locates it in 3D. GPS and IMU readings put its center in world coordinates so the tracker can compare successive frames as the car moves. The buffer picks the newest message per sensor without enforcing a time limit between sensors.
 
 [![Four-stream fusion and object association](docs/architecture/system.svg)](docs/architecture/system.svg)
 
@@ -21,15 +21,21 @@ Each channel contributes the message with its newest timestamp. The buffer impos
 flowchart TB
     A(["Camera · /image_jpeg/compressed"])
     B(["LiDAR · /velodyne_points"])
-    C(["Ego pose · /gps · /imu"])
-    D[("SensorBuffer · 4 queues · 50 messages each")]
-    E["Bounding boxes · image_processor.bounding_box()"]
-    F["Point clusters · LiDAR → image"]
-    G["Ego transform · GPS · IMU yaw"]
-    H["link_cluster_to_bbox · Center and radius"]
-    I["tf2tm inputs · x · y · heading"]
-    J["moving_object_detect · World coordinates · match previous frame"]
-    K(["/label_center_radius · objects_info · ID, center, radius, status"])
+    C(["Vehicle pose · /gps · /imu"])
+    D[("SensorBuffer · Up to 50 messages per sensor")]
+    E["Image detections · 2D bounding boxes"]
+    F["LiDAR clusters · Project points onto image"]
+    G["Vehicle pose · GPS position + IMU yaw"]
+    H["link_cluster_to_bbox · Match boxes to 3D clusters"]
+    I["tf2tm inputs · Position and heading"]
+    J["moving_object_detect · Match centers across frames"]
+    K(["/label_center_radius · Object ID, center, radius and motion state"])
+    classDef source fill:#f2f5f9,stroke:#728399,color:#2b435e,stroke-width:2px
+    class A,B,C,D source
+    classDef operation fill:#ebf4ff,stroke:#447bbc,color:#123f77,stroke-width:2px
+    class E,F,G,H,I,J operation
+    classDef result fill:#e4f7f1,stroke:#238270,color:#085949,stroke-width:2px
+    class K result
     A -->|"JPEG"| D
     B -->|"PointCloud2"| D
     C -->|"GPSMessage · Imu"| D
@@ -39,9 +45,9 @@ flowchart TB
     E -->|"boxes"| H
     F -->|"projection"| H
     G -->|"pose"| I
-    H -->|"local centers"| J
-    I -->|"transform"| J
-    J -->|"pedestrian 0.25 m · vehicle 2.09 m"| K
+    H -->|"3D centers"| J
+    I -->|"world transform"| J
+    J -->|"person ≤ 0.25 m · vehicle ≤ 2.09 m"| K
 ```
 
 </details>
@@ -56,7 +62,7 @@ flowchart TB
 
 ### Batch lifecycle
 
-A late image with stamp 10 cannot displace stamp 12. The lock covers selection and clearing, then the caller processes the batch.
+**Which image wins if the older one arrives last?** An image stamped 12 arrives before one stamped 10. The buffer waits for the other sensors and then selects image 12. If two timestamps tie, the last arrival wins. The fusion loop processes the batch after releasing the lock.
 
 [![SensorBuffer.take() under delayed delivery](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
 
@@ -65,18 +71,26 @@ A late image with stamp 10 cannot displace stamp 12. The lock covers selection a
 
 ```mermaid
 flowchart TB
-    A(["Camera callback · stamp 12 → 10"])
+    A(["Camera callback · Image 12 arrives, then image 10"])
     B(["Other callbacks · GPS · IMU · LiDAR"])
-    C{"SensorBuffer.take() · All four queues populated?"}
-    D(["Return None · Keep every queued sample"])
+    C{"SensorBuffer.take() · Does every queue have a message?"}
+    D(["Return None · Keep the partial batch"])
     E["Newest timestamp · Last arrival wins ties"]
-    F[("Batch · Image 12 · clear all queues")]
+    F[("Selected batch · Use image 12 and clear the queues")]
     G(["Fusion loop · Process after lock release"])
+    classDef source fill:#f2f5f9,stroke:#728399,color:#2b435e,stroke-width:2px
+    class A,B,F source
+    classDef operation fill:#ebf4ff,stroke:#447bbc,color:#123f77,stroke-width:2px
+    class E operation
+    classDef decision fill:#fff5dc,stroke:#b7761a,color:#7a4505,stroke-width:2px
+    class C,D decision
+    classDef result fill:#e4f7f1,stroke:#238270,color:#085949,stroke-width:2px
+    class G result
     A -->|"add()"| C
     B -->|"add()"| C
     C -->|"no"| D
     C -->|"yes"| E
-    D -.->|" next arrival"| C
+    D -.->|"next arrival"| C
     E -->|"one per sensor"| F
     F -->|"return batch"| G
 ```
