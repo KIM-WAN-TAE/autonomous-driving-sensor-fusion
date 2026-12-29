@@ -10,24 +10,38 @@
 
 ## System architecture
 
-Four independent callbacks feed a bounded buffer. The processing loop takes one batch under a lock and releases it before projection and object association.
+Each channel contributes the message with its newest timestamp. The buffer imposes no maximum time difference between channels. Camera boxes and LiDAR clusters meet in image space, then GPS and yaw place the centers in world coordinates.
 
-[![Tracking objects from a moving car](docs/architecture/system.svg)](docs/architecture/system.svg)
+[![Four-stream fusion and object association](docs/architecture/system.svg)](docs/architecture/system.svg)
 
 <details>
-<summary>Mermaid 다이어그램 펼치기</summary>
+<summary>View the Mermaid diagram</summary>
 
 ```mermaid
-flowchart TD
-A["/gps and /imu"] --> C["SensorBuffer"]
-B["/velodyne_points and /image_jpeg/compressed"] --> C
-C --> D{"All four streams present?"}
-D -->|No| E["Keep partial batch"]
-D -->|Yes| F["Select newest stamp per stream"]
-F --> G["Associate camera boxes and LiDAR points"]
-G --> H["Transform to world coordinates"]
-H --> I["Compare with previous objects"]
-I --> J["/label_center_radius"]
+flowchart TB
+    A(["Camera · /image_jpeg/compressed"])
+    B(["LiDAR · /velodyne_points"])
+    C(["Ego pose · /gps · /imu"])
+    D[("SensorBuffer · 4 queues · 50 messages each")]
+    E["Bounding boxes · image_processor.bounding_box()"]
+    F["Point clusters · LiDAR → image"]
+    G["Ego transform · GPS · IMU yaw"]
+    H["link_cluster_to_bbox · Center and radius"]
+    I["tf2tm inputs · x · y · heading"]
+    J["moving_object_detect · World coordinates · match previous frame"]
+    K(["/label_center_radius · objects_info · ID, center, radius, status"])
+    A -->|"JPEG"| D
+    B -->|"PointCloud2"| D
+    C -->|"GPSMessage · Imu"| D
+    D -->|"BGR"| E
+    D -->|"points"| F
+    D -->|"position · yaw"| G
+    E -->|"boxes"| H
+    F -->|"projection"| H
+    G -->|"pose"| I
+    H -->|"local centers"| J
+    I -->|"transform"| J
+    J -->|"pedestrian 0.25 m · vehicle 2.09 m"| K
 ```
 
 </details>
@@ -42,23 +56,29 @@ I --> J["/label_center_radius"]
 
 ### Batch lifecycle
 
-[![Handling an out-of-order camera frame](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
+A late image with stamp 10 cannot displace stamp 12. The lock covers selection and clearing, then the caller processes the batch.
+
+[![SensorBuffer.take() under delayed delivery](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
 
 <details>
-<summary>Mermaid 다이어그램 펼치기</summary>
+<summary>View the Mermaid diagram</summary>
 
 ```mermaid
-sequenceDiagram
-    participant CB as Sensor callbacks
-    participant Q as SensorBuffer
-    participant N as Fusion loop
-    CB->>Q: Image at 12, then delayed image at 10
-    N->>Q: take()
-    Q-->>N: None while a channel is missing
-    CB->>Q: Remaining sensor messages
-    N->>Q: take()
-    Q-->>N: Complete batch with image at 12
-    N->>N: Project and associate outside the lock
+flowchart TB
+    A(["Camera callback · stamp 12 → 10"])
+    B(["Other callbacks · GPS · IMU · LiDAR"])
+    C{"SensorBuffer.take() · All four queues populated?"}
+    D(["Return None · Keep every queued sample"])
+    E["Newest timestamp · Last arrival wins ties"]
+    F[("Batch · Image 12 · clear all queues")]
+    G(["Fusion loop · Process after lock release"])
+    A -->|"add()"| C
+    B -->|"add()"| C
+    C -->|"no"| D
+    C -->|"yes"| E
+    D -.->|" next arrival"| C
+    E -->|"one per sensor"| F
+    F -->|"return batch"| G
 ```
 
 </details>
