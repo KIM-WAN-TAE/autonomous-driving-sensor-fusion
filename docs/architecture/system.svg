@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="716" viewBox="0 0 1200 716" role="img" aria-labelledby="title desc">
+<title id="title">Tracking objects from a moving car</title><desc id="desc">Processing waits for all four streams. Sensor skew remains unbounded.</desc>
+<defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" fill="#cfdae9"/></pattern><pattern id="tech" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#31516d" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="1200" height="716" rx="0" fill="#f8fafc" stroke="none" stroke-width="1.5" />
+<rect x="0" y="0" width="1200" height="716" rx="0" fill="url(#grid)" stroke="none" stroke-width="1.5" />
+<rect x="0" y="0" width="1200" height="116" rx="0" fill="#10223c" stroke="none" stroke-width="1.5" />
+<rect x="0" y="0" width="9" height="116" rx="0" fill="#43dfbd" stroke="none" stroke-width="1.5" />
+<text x="40" y="37" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" font-size="17" fill="#76e5cf" font-weight="700" letter-spacing="1.6" text-anchor="start" data-limit="838">MACARON   /   ROS 1   /   COMPONENT VIEW</text>
+<text x="38" y="85" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="37" fill="#ffffff" font-weight="700" letter-spacing="0" text-anchor="start" data-limit="841">Tracking objects from a moving car</text>
+<g transform="translate(895 0)">
+<rect x="0" y="0" width="305" height="116" rx="0" fill="url(#tech)" stroke="none" stroke-width="1.5" />
+<path d="M24 111Q46 69 125 55T228 6M208 111Q160 83 201 61T275 6" fill="none" stroke="#74a6cd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M117 110Q89 78 164 56T252 3" fill="none" stroke="#76e5cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+<circle cx="38" cy="92" r="6" fill="#10223c" stroke="#76e5cf" stroke-width="2.4"/>
+<circle cx="85" cy="64" r="5" fill="#10223c" stroke="#76e5cf" stroke-width="2.4"/>
+<circle cx="158" cy="48" r="4" fill="#10223c" stroke="#76e5cf" stroke-width="2.4"/>
+<circle cx="211" cy="25" r="3" fill="#10223c" stroke="#76e5cf" stroke-width="2.4"/>
+<circle cx="186" cy="90" r="6" fill="#10223c" stroke="#76e5cf" stroke-width="2.4"/>
+<circle cx="199" cy="62" r="5" fill="#10223c" stroke="#76e5cf" stroke-width="2.4"/>
+<circle cx="239" cy="40" r="4" fill="#10223c" stroke="#76e5cf" stroke-width="2.4"/>
+<circle cx="265" cy="22" r="3" fill="#10223c" stroke="#76e5cf" stroke-width="2.4"/>
+</g>
+<rect x="25" y="140" width="1150" height="207" rx="16" fill="#eaf2ff" stroke="#b2cef3" stroke-width="1.5" />
+<rect x="46" y="155" width="35" height="25" rx="6" fill="#1b5db3" stroke="none" stroke-width="1.5" />
+<text x="63.5" y="173" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" font-size="16" fill="white" font-weight="700" letter-spacing="0" text-anchor="middle">01</text>
+<text x="93" y="174" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" fill="#1b5db3" font-weight="700" letter-spacing="1.1" text-anchor="start" data-limit="830">SENSOR CALLBACKS</text>
+<rect x="49" y="201" width="302" height="126" rx="12" fill="#d5e0ec" stroke="none" stroke-width="1.5" />
+<rect x="49" y="198" width="302" height="126" rx="12" fill="white" stroke="#b2cef3" stroke-width="1.8" />
+<g transform="translate(70 213) scale(0.9167)">
+<path d="M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0" fill="none" stroke="#1b5db3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="102" y="231" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15.5" fill="#1b5db3" font-weight="700" letter-spacing="1" text-anchor="start" data-limit="231">PERCEPTION SENSORS</text>
+<text x="70" y="266" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" fill="#142c48" font-weight="700" letter-spacing="0" text-anchor="start" data-limit="265">Camera + VLP-16</text>
+<text x="70" y="299" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" fill="#405573" font-weight="450" letter-spacing="0" text-anchor="start" data-limit="266">JPEG and PointCloud2</text>
+<rect x="449" y="201" width="302" height="126" rx="12" fill="#d5e0ec" stroke="none" stroke-width="1.5" />
+<rect x="449" y="198" width="302" height="126" rx="12" fill="white" stroke="#b2cef3" stroke-width="1.8" />
+<g transform="translate(470 213) scale(0.9167)">
+<path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 3" fill="none" stroke="#1b5db3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="502" y="231" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15.5" fill="#1b5db3" font-weight="700" letter-spacing="1" text-anchor="start" data-limit="231">SENSORBUFFER</text>
+<text x="470" y="266" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" fill="#142c48" font-weight="700" letter-spacing="0" text-anchor="start" data-limit="265">Latest per channel</text>
+<text x="470" y="299" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" fill="#405573" font-weight="450" letter-spacing="0" text-anchor="start" data-limit="266">50 slots per stream</text>
+<rect x="849" y="201" width="302" height="126" rx="12" fill="#d5e0ec" stroke="none" stroke-width="1.5" />
+<rect x="849" y="198" width="302" height="126" rx="12" fill="white" stroke="#b2cef3" stroke-width="1.8" />
+<g transform="translate(870 213) scale(0.9167)">
+<path d="M1 12h5l3-9 5 18 3-9h6" fill="none" stroke="#1b5db3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="902" y="231" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15.5" fill="#1b5db3" font-weight="700" letter-spacing="1" text-anchor="start" data-limit="231">EGO MOTION</text>
+<text x="870" y="266" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" fill="#142c48" font-weight="700" letter-spacing="0" text-anchor="start" data-limit="265">GPS + IMU</text>
+<text x="870" y="299" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" fill="#405573" font-weight="450" letter-spacing="0" text-anchor="start" data-limit="266">Position and heading</text>
+<rect x="25" y="426" width="1150" height="207" rx="16" fill="#e2f6f2" stroke="#9ad8cb" stroke-width="1.5" />
+<rect x="246" y="441" width="35" height="25" rx="6" fill="#007361" stroke="none" stroke-width="1.5" />
+<text x="263.5" y="459" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" font-size="16" fill="white" font-weight="700" letter-spacing="0" text-anchor="middle">02</text>
+<text x="293" y="460" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" fill="#007361" font-weight="700" letter-spacing="1.1" text-anchor="start" data-limit="279">OBJECT ASSOCIATION</text>
+<rect x="49" y="487" width="302" height="126" rx="12" fill="#d5e0ec" stroke="none" stroke-width="1.5" />
+<rect x="49" y="484" width="302" height="126" rx="12" fill="white" stroke="#9ad8cb" stroke-width="1.8" />
+<g transform="translate(70 499) scale(0.9167)">
+<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0" fill="none" stroke="#007361" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="102" y="517" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15.5" fill="#007361" font-weight="700" letter-spacing="1" text-anchor="start" data-limit="231">PROJECTION</text>
+<text x="70" y="552" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" fill="#142c48" font-weight="700" letter-spacing="0" text-anchor="start" data-limit="265">Match 2D to 3D</text>
+<text x="70" y="585" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" fill="#405573" font-weight="450" letter-spacing="0" text-anchor="start" data-limit="266">Boxes and laser clusters</text>
+<rect x="449" y="487" width="302" height="126" rx="12" fill="#d5e0ec" stroke="none" stroke-width="1.5" />
+<rect x="449" y="484" width="302" height="126" rx="12" fill="white" stroke="#9ad8cb" stroke-width="1.8" />
+<g transform="translate(470 499) scale(0.9167)">
+<path d="M12 2l10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5" fill="none" stroke="#007361" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="502" y="517" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15.5" fill="#007361" font-weight="700" letter-spacing="1" text-anchor="start" data-limit="231">WORLD FRAME</text>
+<text x="470" y="552" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" fill="#142c48" font-weight="700" letter-spacing="0" text-anchor="start" data-limit="265">Fusion node</text>
+<text x="470" y="585" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" fill="#405573" font-weight="450" letter-spacing="0" text-anchor="start" data-limit="266">Correct for ego motion</text>
+<rect x="849" y="487" width="302" height="126" rx="12" fill="#d5e0ec" stroke="none" stroke-width="1.5" />
+<rect x="849" y="484" width="302" height="126" rx="12" fill="white" stroke="#9ad8cb" stroke-width="1.8" />
+<g transform="translate(870 499) scale(0.9167)">
+<path d="M4 16a3 3 0 1 0 0 6 3 3 0 1 0 0-6M7 19h9q5 0 5-4t-5-4H9q-5 0-5-4t5-4h9m-3-2 4 2-4 3" fill="none" stroke="#007361" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="902" y="517" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15.5" fill="#007361" font-weight="700" letter-spacing="1" text-anchor="start" data-limit="231">OBJECT HISTORY</text>
+<text x="870" y="552" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="24" fill="#142c48" font-weight="700" letter-spacing="0" text-anchor="start" data-limit="265">Match candidates</text>
+<text x="870" y="585" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" font-size="17.5" fill="#405573" font-weight="450" letter-spacing="0" text-anchor="start" data-limit="266">/label_center_radius</text>
+<path d="M351 261L447 261" fill="none" stroke="#405573" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-12 -6L-12 6Z" transform="translate(447 261) rotate(0.0)" fill="#405573"/>
+<text x="400.0" y="247" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16.5" fill="#405573" font-weight="650" letter-spacing="0" text-anchor="middle" data-limit="96">frames</text>
+<path d="M849 261L753 261" fill="none" stroke="#405573" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-12 -6L-12 6Z" transform="translate(753 261) rotate(180.0)" fill="#405573"/>
+<text x="800.0" y="247" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16.5" fill="#405573" font-weight="650" letter-spacing="0" text-anchor="middle" data-limit="96">pose</text>
+<path d="M505 326V378.0Q505 391.0 492 391.0H213Q200 391.0 200 404.0" fill="none" stroke="#405573" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M200 404.0L200 481" fill="none" stroke="#405573" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-12 -6L-12 6Z" transform="translate(200 481) rotate(90.0)" fill="#405573"/>
+<text x="352.5" y="382.0" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" fill="#405573" font-weight="650" letter-spacing="0" text-anchor="middle" data-limit="243">camera + LiDAR</text>
+<path d="M600 326L600 481" fill="none" stroke="#405573" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-12 -6L-12 6Z" transform="translate(600 481) rotate(90.0)" fill="#405573"/>
+<text x="613" y="421.0" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17.5" fill="#405573" font-weight="600" letter-spacing="0" text-anchor="start" data-limit="270">GPS + IMU</text>
+<path d="M351 547L447 547" fill="none" stroke="#405573" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-12 -6L-12 6Z" transform="translate(447 547) rotate(0.0)" fill="#405573"/>
+<text x="400.0" y="533" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16.5" fill="#405573" font-weight="650" letter-spacing="0" text-anchor="middle" data-limit="96">centers</text>
+<path d="M751 547L847 547" fill="none" stroke="#405573" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-12 -6L-12 6Z" transform="translate(847 547) rotate(0.0)" fill="#405573"/>
+<text x="800.0" y="533" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16.5" fill="#405573" font-weight="650" letter-spacing="0" text-anchor="middle" data-limit="96">compare</text>
+<path d="M37 681L82 681" fill="none" stroke="#405573" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-12 -6L-12 6Z" transform="translate(82 681) rotate(0.0)" fill="#405573"/>
+<text x="94" y="687" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" fill="#405573" font-weight="600" letter-spacing="0" text-anchor="start">Data / request</text>
+<text x="1164" y="687" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" fill="#142c48" font-weight="600" letter-spacing="0" text-anchor="end" data-limit="890">Processing waits for all four streams. Sensor skew remains unbounded.</text>
+</svg>

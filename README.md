@@ -12,6 +12,11 @@
 
 Four independent callbacks feed a bounded buffer. The processing loop takes one batch under a lock and releases it before projection and object association.
 
+[![Tracking objects from a moving car](docs/architecture/system.svg)](docs/architecture/system.svg)
+
+<details>
+<summary>Mermaid 다이어그램 펼치기</summary>
+
 ```mermaid
 flowchart TD
 A["/gps and /imu"] --> C["SensorBuffer"]
@@ -25,6 +30,8 @@ H --> I["Compare with previous objects"]
 I --> J["/label_center_radius"]
 ```
 
+</details>
+
 ### Component interfaces
 
 | Component | Input | Output and design decision |
@@ -34,6 +41,11 @@ I --> J["/label_center_radius"]
 | [Regression tests](tests/test_sensor_sync.py) | Reordered, tied or missing messages | Verify selection and clearing. An explicit maximum inter-sensor skew would require another gate. |
 
 ### Batch lifecycle
+
+[![Handling an out-of-order camera frame](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
+
+<details>
+<summary>Mermaid 다이어그램 펼치기</summary>
 
 ```mermaid
 sequenceDiagram
@@ -48,6 +60,8 @@ sequenceDiagram
     Q-->>N: Complete batch with image at 12
     N->>N: Project and associate outside the lock
 ```
+
+</details>
 
 ## 늦게 도착한 과거 프레임 검사
 
