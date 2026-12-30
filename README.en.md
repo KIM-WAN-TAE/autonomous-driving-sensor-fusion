@@ -24,9 +24,9 @@ A stationary pedestrian moves across the image as the vehicle drives past. This 
 
 [한국어](README.md#시스템-아키텍처) · **English**
 
-To tell whether an object moved while the car was moving, the tracker first puts both observations on the same map.
+A stationary pedestrian appears closer as the car moves forward. The tracker uses GPS and IMU readings to place LiDAR centers in **one map frame** before comparing displacement across frames.
 
-[![Sensor fusion · Tracking objects from a moving car](docs/architecture/system.svg)](docs/architecture/system.svg)
+[![Sensor fusion · Object tracking with ego-motion compensation](docs/architecture/system.svg)](docs/architecture/system.svg)
 
 <details>
 <summary>How each step works</summary>
@@ -80,7 +80,7 @@ flowchart TB
 
 Frame 12 wins even if frame 10 arrives later. Arrival order breaks ties only. The buffer clears its queues and releases the lock before fusion so incoming messages can form the next batch.
 
-[![SensorBuffer · Which frame survives a late arrival?](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
+[![SensorBuffer · Selecting a frame by timestamp, regardless of arrival order](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
 
 <details>
 <summary>View detailed flow · Mermaid</summary>

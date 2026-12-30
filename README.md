@@ -26,9 +26,9 @@
 
 **한국어** · [English](README.en.md#system-architecture)
 
-움직이는 차에서 본 물체가 실제로 움직이는지 판단하려면, 먼저 두 시점의 물체 위치를 같은 지도 위에 놓아야 합니다.
+차량이 전진하면 정지한 보행자도 카메라에서는 가까워집니다. LiDAR로 얻은 물체 중심을 GPS와 IMU로 **같은 지도 좌표계**에 옮긴 뒤 프레임 간 변위를 비교합니다.
 
-[![센서 융합 · 움직이는 차에서 물체를 추적하는 법](docs/architecture/system.ko.svg)](docs/architecture/system.ko.svg)
+[![센서 융합 · 차량 이동을 보정한 물체 추적](docs/architecture/system.ko.svg)](docs/architecture/system.ko.svg)
 
 <details>
 <summary>단계별 동작 설명</summary>
@@ -82,7 +82,7 @@ flowchart TB
 
 시각 12의 영상 다음에 10이 도착해도 12를 씁니다. 시각이 같을 때만 나중에 도착한 영상이 이깁니다. 선택한 묶음을 꺼내고 버퍼 잠금을 푼 뒤 융합을 시작하므로 다음 관측을 받을 수 있습니다.
 
-[![SensorBuffer · 나중에 도착한 영상이 더 오래됐다면?](docs/architecture/runtime.ko.svg)](docs/architecture/runtime.ko.svg)
+[![SensorBuffer · 도착 순서와 촬영 시각이 다를 때의 선택](docs/architecture/runtime.ko.svg)](docs/architecture/runtime.ko.svg)
 
 <details>
 <summary>세부 처리 흐름 보기 · Mermaid</summary>
