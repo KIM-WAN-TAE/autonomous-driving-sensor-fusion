@@ -26,15 +26,20 @@ A stationary pedestrian moves across the image as the vehicle drives past. This 
 
 To tell whether an object moved while the car was moving, the tracker first puts both observations on the same map.
 
+[![Sensor fusion · Tracking objects from a moving car](docs/architecture/system.svg)](docs/architecture/system.svg)
+
+<details>
+<summary>How each step works</summary>
+
 1. **Collect a batch** · The buffer waits for camera, LiDAR, GPS and IMU data, retaining partial batches. It takes the newest timestamp on each channel without enforcing a maximum gap between sensors.
 2. **Recover depth** · Project LiDAR points into the image and match clusters to detection boxes. The box supplies the class and the cluster supplies a 3D center and radius.
 3. **Compensate for ego motion** · Use GPS position and IMU heading to transform the center into map coordinates. A stationary pedestrian should stay near the same map point as the car approaches.
 4. **Publish tracks** · Match centers across frames using a class-specific distance gate. Use displacement to infer motion and publish the ID, center, radius and motion state on `/label_center_radius`.
 
-[![Four-stream fusion and object association](docs/architecture/system.svg)](docs/architecture/system.svg)
+</details>
 
 <details>
-<summary>View the Mermaid diagram</summary>
+<summary>View detailed flow · Mermaid</summary>
 
 ```mermaid
 flowchart TB
@@ -75,10 +80,10 @@ flowchart TB
 
 Frame 12 wins even if frame 10 arrives later. Arrival order breaks ties only. The buffer clears its queues and releases the lock before fusion so incoming messages can form the next batch.
 
-[![SensorBuffer.take() under delayed delivery](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
+[![SensorBuffer · Which frame survives a late arrival?](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
 
 <details>
-<summary>View the Mermaid diagram</summary>
+<summary>View detailed flow · Mermaid</summary>
 
 ```mermaid
 flowchart TB
