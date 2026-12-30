@@ -18,16 +18,25 @@
 
 **주요 기여** · 두 융합 노드에 같은 버퍼 구현을 적용하고 늦은 도착, 같은 시각, 누락 입력을 테스트했습니다. 센서 간 최대 시간 차이 제한은 별도 설정이 필요합니다.
 
-[아키텍처](#system-architecture) · [빠른 실행](#빠른-실행)
+[아키텍처](#시스템-아키텍처) · [빠른 실행](#빠른-실행)
 
-## System architecture
+<a name="system-architecture"></a>
 
-**How does a box in an image become a tracked object?** The camera identifies the object and LiDAR locates it in 3D. GPS and IMU readings put its center in world coordinates so the tracker can compare successive frames as the car moves. The buffer picks the newest message per sensor without enforcing a time limit between sensors.
+## 시스템 아키텍처
 
-[![Four-stream fusion and object association](docs/architecture/system.svg)](docs/architecture/system.svg)
+**한국어** · [English](README.en.md#system-architecture)
+
+움직이는 차에서 본 물체가 실제로 움직이는지 판단하려면, 먼저 두 시점의 물체 위치를 같은 지도 위에 놓아야 합니다.
+
+1. **관측 묶기** · 카메라·LiDAR·GPS·IMU 중 하나라도 비면 나머지 관측을 보관합니다. 네 입력이 모이면 센서마다 시각이 가장 늦은 메시지를 하나씩 고릅니다. 센서 사이의 시간 차를 제한하지는 않습니다.
+2. **거리 연결** · LiDAR 점을 영상에 투영하고 물체 박스와 겹치는 군집을 찾습니다. 영상이 알려 준 물체 종류에 군집의 3차원 중심과 반경이 붙습니다.
+3. **자차 이동 보정** · GPS 위치와 IMU 방향으로 중심을 지도 좌표로 바꿉니다. 정지한 사람은 차가 가까워져도 지도에서는 거의 같은 곳에 남습니다.
+4. **추적 결과 발행** · 이전 관측에서 종류별 거리 기준을 만족하는 대상을 찾고 중심의 변위로 이동 여부를 판단합니다. ID·중심·반경·이동 상태를 `/label_center_radius`로 보냅니다.
+
+[![자율주행 센서 융합 | MACARON 시스템 구성과 데이터 흐름](docs/architecture/system.svg)](docs/architecture/system.svg)
 
 <details>
-<summary>View the Mermaid diagram</summary>
+<summary>Mermaid 구조도 보기</summary>
 
 ```mermaid
 flowchart TB
@@ -64,27 +73,14 @@ flowchart TB
 
 </details>
 
-<details>
-<summary>Component interfaces and source files</summary>
+### 영상이 순서대로 도착하지 않을 때
 
-| Component | Input | Output and design decision |
-| --- | --- | --- |
-| [Buffer](sensor_sync.py) | Timestamp and message per sensor | Keep up to 50 samples per channel. Equal timestamps favor the last arrival. |
-| [Fusion node](fusion_node.py) | Image boxes, points and ego pose | Transform cluster centers before comparing positions across frames. Check calibration before tuning association radii. |
-| [Regression tests](tests/test_sensor_sync.py) | Reordered, tied or missing messages | Verify selection and clearing. An explicit maximum inter-sensor skew would require another gate. |
+시각 12의 영상 다음에 10이 도착해도 12를 씁니다. 시각이 같을 때만 나중에 도착한 영상이 이깁니다. 선택한 묶음을 꺼내고 버퍼 잠금을 푼 뒤 융합을 시작하므로 다음 관측을 받을 수 있습니다.
 
-[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
-
-</details>
-
-### Batch lifecycle
-
-**Which image wins if the older one arrives last?** An image stamped 12 arrives before one stamped 10. The buffer waits for the other sensors and then selects image 12. If two timestamps tie, the last arrival wins. The fusion loop processes the batch after releasing the lock.
-
-[![SensorBuffer.take() under delayed delivery](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
+[![영상이 순서대로 도착하지 않을 때](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
 
 <details>
-<summary>View the Mermaid diagram</summary>
+<summary>Mermaid 구조도 보기</summary>
 
 ```mermaid
 flowchart TB
@@ -111,6 +107,19 @@ flowchart TB
     E -->|"one per sensor"| F
     F -->|"return batch"| G
 ```
+
+</details>
+
+<details>
+<summary>관련 소스와 인터페이스</summary>
+
+| 구성 요소 | 입력 | 처리와 출력 |
+| --- | --- | --- |
+| [센서 버퍼](sensor_sync.py) | 메시지와 시각 | 채널마다 최대 50개를 보관하고 시각이 같으면 늦게 도착한 값을 선택합니다. |
+| [융합 노드](fusion_node.py) | 검출 박스·점군·차량 자세 | 지도 좌표로 변환한 중심을 비교합니다. 연결이 어긋나면 거리 기준을 바꾸기 전에 센서 보정을 확인합니다. |
+| [회귀 테스트](tests/test_sensor_sync.py) | 늦게 도착하거나 누락된 메시지 | 부분 입력 보존과 선택 후 버퍼 초기화를 검사합니다. |
+
+[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
 
 </details>
 

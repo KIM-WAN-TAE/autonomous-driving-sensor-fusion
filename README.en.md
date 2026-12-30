@@ -22,7 +22,14 @@ A stationary pedestrian moves across the image as the vehicle drives past. This 
 
 ## System architecture
 
-**How does a box in an image become a tracked object?** The camera identifies the object and LiDAR locates it in 3D. GPS and IMU readings put its center in world coordinates so the tracker can compare successive frames as the car moves. The buffer picks the newest message per sensor without enforcing a time limit between sensors.
+[한국어](README.md#시스템-아키텍처) · **English**
+
+To tell whether an object moved while the car was moving, the tracker first puts both observations on the same map.
+
+1. **Collect a batch** · The buffer waits for camera, LiDAR, GPS and IMU data, retaining partial batches. It takes the newest timestamp on each channel without enforcing a maximum gap between sensors.
+2. **Recover depth** · Project LiDAR points into the image and match clusters to detection boxes. The box supplies the class and the cluster supplies a 3D center and radius.
+3. **Compensate for ego motion** · Use GPS position and IMU heading to transform the center into map coordinates. A stationary pedestrian should stay near the same map point as the car approaches.
+4. **Publish tracks** · Match centers across frames using a class-specific distance gate. Use displacement to infer motion and publish the ID, center, radius and motion state on `/label_center_radius`.
 
 [![Four-stream fusion and object association](docs/architecture/system.svg)](docs/architecture/system.svg)
 
@@ -64,22 +71,9 @@ flowchart TB
 
 </details>
 
-<details>
-<summary>Component interfaces and source files</summary>
+### Out-of-order frames
 
-| Component | Input | Output and design decision |
-| --- | --- | --- |
-| [Buffer](sensor_sync.py) | Timestamp and message per sensor | Keep up to 50 samples per channel. Equal timestamps favor the last arrival. |
-| [Fusion node](fusion_node.py) | Image boxes, points and ego pose | Transform cluster centers before comparing positions across frames. Check calibration before tuning association radii. |
-| [Regression tests](tests/test_sensor_sync.py) | Reordered, tied or missing messages | Verify selection and clearing. An explicit maximum inter-sensor skew would require another gate. |
-
-[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
-
-</details>
-
-### Batch lifecycle
-
-**Which image wins if the older one arrives last?** An image stamped 12 arrives before one stamped 10. The buffer waits for the other sensors and then selects image 12. If two timestamps tie, the last arrival wins. The fusion loop processes the batch after releasing the lock.
+Frame 12 wins even if frame 10 arrives later. Arrival order breaks ties only. The buffer clears its queues and releases the lock before fusion so incoming messages can form the next batch.
 
 [![SensorBuffer.take() under delayed delivery](docs/architecture/runtime.svg)](docs/architecture/runtime.svg)
 
@@ -111,6 +105,19 @@ flowchart TB
     E -->|"one per sensor"| F
     F -->|"return batch"| G
 ```
+
+</details>
+
+<details>
+<summary>Component interfaces and source files</summary>
+
+| Component | Input | Output and design decision |
+| --- | --- | --- |
+| [Buffer](sensor_sync.py) | Timestamp and message per sensor | Keep up to 50 samples per channel. Equal timestamps favor the last arrival. |
+| [Fusion node](fusion_node.py) | Image boxes, points and ego pose | Transform cluster centers before comparing positions across frames. Check calibration before tuning association radii. |
+| [Regression tests](tests/test_sensor_sync.py) | Reordered, tied or missing messages | Verify selection and clearing. An explicit maximum inter-sensor skew would require another gate. |
+
+[`sensor_sync.py`](sensor_sync.py) · [`fusion_node.py`](fusion_node.py) · [`test_sensor_sync.py`](tests/test_sensor_sync.py)
 
 </details>
 
